@@ -1,0 +1,416 @@
+
+ 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>心理健康AI伙伴-Alice</title>
+<style>
+  * {margin: 0; padding: 0; box-sizing: border-box;}
+  body {
+    font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #f4f1fb 0%, #f7f6fa 100%);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* === 外层容器 === */
+  .chat-container {
+    width: 100%;
+    max-width: 620px;
+    background-color: #ffffffcc;
+    backdrop-filter: blur(10px);
+    border-radius: 22px;
+    box-shadow: 0 8px 32px rgba(148, 121, 207, 0.15);
+    display: flex;
+    flex-direction: column;
+    height: 92vh;
+    max-height: 850px;
+    overflow: hidden;
+    border: 1px solid rgba(230, 220, 250, 0.5);
+  }
+
+  /* === 顶部标题栏 === */
+  .chat-header {
+    background: linear-gradient(135deg, #7582e8, #1659a4);
+    color: #e6e7ee;
+    padding: 16px 20px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 8px rgba(191,169,244,0.3);
+  }
+
+  /* === 对话区 === */
+  .chat-messages {
+    padding: 24px;
+    flex: 1;
+    overflow-y: auto;
+    background-color: #faf9fd;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* === 消息基础样式 === */
+  .message {
+    display: flex;
+    max-width: 80%;
+    animation: fadeIn 0.35s ease forwards;
+  }
+  .doctor-message {align-self: flex-start;}
+  .patient-message {align-self: flex-end; flex-direction: row-reverse;}
+
+  /* === 头像 === */
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    margin: 0 10px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px #fff, 0 3px 6px rgba(0,0,0,0.08);
+  }
+  .doctor-avatar {background-image: url("bot-avatar.png");}
+  .patient-avatar {background-image: url("patient-avatar.jpg");}
+
+  /* === 气泡 === */
+  .message-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+  .message-content {
+    padding: 14px 18px;
+    border-radius: 20px;
+    line-height: 1.6;
+    word-break: break-word;
+    font-size: 15px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+  }
+  .doctor-message .message-content {
+    background: #efe6f8;
+    color: #333;
+    border-top-left-radius: 6px;
+  }
+  .patient-message .message-content {
+    background: linear-gradient(135deg, #7582e8, #9098f8);
+    color: white;
+    border-top-right-radius: 6px;
+  }
+
+  .ai-tag {
+    font-size: 11px;
+    color: #888;
+    text-align: right;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* === 底部输入框 & 选项 === */
+  .input-area {
+    border-top: 1px solid #eae1f6;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 20px 18px;
+    gap: 12px;
+  }
+  .fake-input {
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 25px;
+    background: #f7f5fb;
+    color: #aaa;
+    font-size: 14px;
+    border: 1px solid #e7def6;
+    text-align: center;
+    user-select: none;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .option-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .option-btn {
+    width: 85%;
+    max-width: 360px;
+    background: linear-gradient(135deg,#7582e8, #9098f8);
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .option-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(190,170,250,0.25);
+  }
+
+  /* === 咨询师卡片 === */
+  .consultant-card {
+    display: flex;
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+    margin-top: 12px;
+    transition: all 0.25s ease;
+    border: 1px solid #eee;
+  }
+  .consultant-card:hover {transform: translateY(-2px);}
+  .consultant-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    margin-right: 14px;
+    flex-shrink: 0;
+  }
+  .consultant-info {flex: 1;}
+  .consultant-name {font-weight: 600; font-size: 16px; margin-bottom: 5px; color: #333;}
+  .consultant-location {font-size: 13px; color: #777;}
+  .consultant-meta {font-size: 13px; color: #555; margin-top: 6px;}
+  .consultant-buttons {display: flex; gap: 8px; margin-top: 8px;}
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-follow {background: #f2edff; color: #5a54d7;}
+  .btn-detail {background: #f4f3c3; color: #4e46a6;}
+
+  .view-more-btn {
+    margin-top: 12px;
+    background: linear-gradient(135deg, #bfa9f4, #d9c3f8);
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.2s ease;
+  }
+  .view-more-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .system-message {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    background: #f8f7fb;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin: 10px auto;
+    width: fit-content;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(12px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+</style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">心理健康AI伙伴 Alice</div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="message doctor-message">
+        <div class="avatar doctor-avatar"></div>
+        <div class="message-content-wrapper">
+          <div class="message-content">你好呀☺️～我是Alice，今天想聊聊什么呢？或是有些情绪想找个树洞轻轻放下？🌈你开口的这一刻，我们的心灵对话就发芽啦🌱～ </div>
+          <div class="ai-tag">内容由AI生成</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="fake-input">✨ 请从下方选择一个你此刻的想法...</div>
+      <div class="option-area" id="optionArea"></div>
+    </div>
+  </div>
+<script>
+const replies = [
+  "听起来你最近真的过得很辛苦。你觉得这些压力主要来自哪些方面呢？💬",
+  "我能理解，那种从各个方向涌来的压力真的会让人喘不过气。可以告诉我这样的状态持续多久了吗？",
+  "听起来你独自承受了很多压力，有时自己处理这些压力和情绪确实很困难。",
+  "好呀，我们一起聊聊。我理解你现在的状态，长期处在这种低落和紧绷的状态，的确会让人感到身心疲惫。这并不是你做错了什么，而是你正承受着许多压力，想让自己做到更好有时真的很难。",
+  "我听得出来你承受了很多压力，也难怪你会觉得害怕和不安。很多人在面对不确定的未来时，都会出现类似的焦虑反应，你并不是孤单的。",
+  "那种“努力了却没有成果”的无力感真的很痛苦。我理解你说的落差。看到别人都有方向，而自己还在原地，会让人更加怀疑自己。你愿意说说是哪一块让你最焦虑吗？是现在的学业，还是关于未来？",
+  "你有试着和家人和朋友谈谈你的感受吗？",
+  "听到这些，我真的能理解你为什么会那么难受。当你已经被学业这些压得很紧了，却在向家人或朋友寻求支持时没有得到理解，那种“说了反而更孤单”的感觉会让心更累。",
+  "我能感受到那种无力和挫败有多重。<br> 但其实很多时候，并不是努力没有用，而是你现在压力太大，很难看清自己的进展。很多人都会有类似的困扰。<br>我们常常把“进展慢”与“能力不足”混淆，但现实是，每个人的节奏不同，压力会让我们误判自己。真正的力量在于你还在面对这些挑战，且希望能够走出困境，这本身就值得尊敬。",
+  "当然，改变是完全有可能的。接下来，我想问一些问题，帮助我们更好地了解你的情绪状态。你可以随时跳过或停止，完全没关系。这样可以吗？",
+  "过去两周，你大概有多少时间感到情绪低落、沮丧或对未来感到悲观？",
+  "谢谢你的回应。这段时间你的睡眠怎么样？食欲有变化吗？比如吃不下或比平时吃得多？",
+  "最近有没有感觉到自己在行动上变得更慢，或者比平时更坐立不安或烦躁？",
+  "这是最后一个问题：你是否有过伤害自己的念头？",
+  "感谢你回答这些问题。很抱歉你一直处于这种状态。但你迈出了寻求帮助的关键一步——这往往是最重要也是最艰难的.根据你的回答，你现在可能面临中度抑郁的风险。如果你愿意，我可以分享一些方法来帮助你进一步缓解压力，或者帮助你安排心理咨询。",
+  "我们可以从一些简单的方法入手，逐步减轻压力，慢慢找到更平衡的状态。你可以尝试以下这两个方法：<br><strong>设定小目标🎯：</strong><br>每天设定一个简单的小任务，专注 10-15 分钟来做。比如整理学习资料或规划短期目标，这能帮助你感受到进展，减轻拖延和焦虑感。<br><strong>深呼吸练习🫁：</strong><br>你可以试试简单的深呼吸练习，吸气 4 秒，屏息 4 秒，缓慢呼气 6 秒，帮助你放松身体的紧张感。你现在就可以试试做几次深呼吸试试。",
+  "你还可以尝试认知行为疗法（CBT）中的一些技巧，帮助你识别和改变消极的思维模式：<br>（1）<strong>认知重构🧠</strong>：<br>当你开始觉得“我做不好”，可以暂停片刻，试着 挑战这些想法。问自己：“这些想法是真的吗？有没有证据支持？”很多时候，我们的焦虑是因为对结果的过度担心，而非现实的恐惧。<br>（2）<strong>自我肯定💪<strong>/：<br>每天写下三件你做得好的事情，哪怕是非常小的成就，比如“今天学习了 30 分钟”或“按时吃了饭”。<br>通过这种方式，你会慢慢重新看到自己的价值。这两个小方法听起来很普通，但很多咨询师会用来帮助来访者重新看到自己力量的方法，很多人试过以后都觉得很有帮助。",
+  "我很高兴你愿意尝试这些方法。除了以上自我帮助的小方法，我建议你考虑寻求心理咨询师的帮助。就像身体不舒服时会去看医生一样，心理在长期压力下也会变得疲惫，而专业的支持可以帮助你更系统地调整和恢复。",
+  "无论你选择继续尝试这些方法，还是寻求心理咨询，我都会支持你。如果你需要任何帮助，我始终在这里，随时准备为你提供支持。"
+];
+let replyIndex = 0;
+
+const options = [
+  ["好心累……这段时间一直觉得低落，压力也越来越大。"],
+  ["太多了。学业越来越吃力，对未来也很迷茫。家人和朋友也不太理解我……所有事情堆在一起，让我觉得快撑不住了。我现在每天什么也不想干，无所事事的，要么昼夜颠倒，要么就玩一天手机，就是个失败者。"],
+  ["好几个月了吧。刚开始只是焦虑，现在每天都觉得心累，什么都提不起劲。"],
+  ["嗯……我会考虑一下的。我想先继续聊聊。","好的，我打算选择其中一位。但我想先继续聊聊。"],
+  ["是啊，真的很累……每天都像背着很重的东西在往前走。也一直觉得如果下一步没有走好，未来就会被耽误，好像一旦做不好就会完蛋一样。这样的想法让我晚上经常睡不好，白天也没有精神，什么也不想干。久而久之，感觉自己和其他人都脱节了。"],
+  ["但我还是觉得很失败。付出了努力，却看不到结果，永远觉得自己不够好。所以现在干什么也提不起劲。"],
+  ["可能都有吧……课业很吃力，别的同学却学的很轻松，也找到了很好的实习，他们的未来一片光明，我却四处碰壁，简直一无是处。"],
+  ["别提了。有时候想和家人吐槽一下，他们只会说我不努力，批评我。朋友们也都在忙自己的事情，每次抱怨一下，他们只会敷衍的回复。","说了，但他们完全不理解我的意思，只会说我太矫情，吃不了苦。"],
+  ["是啊，唉，也可能他们是对的吧，我就是个只会抱怨的失败者。"],
+  ["但我真的控制不了这样去想。有什么办法可以缓解和改变这种现状吗，我真的不想这样下去了。"],
+  ["好的，开始吧？", "明白了，你问吧。"],
+  ["几乎每天吧……总觉得心里沉甸甸的，看不到希望。", "几乎一半的时间都这样。"],
+  ["睡眠很差，夜里总是想很多事情，吃饭也没什么胃口，随便吃几口就不想吃了。"],
+  ["有时候整个人拖拖拉拉的，有时候完全坐不住，心里很烦躁。"],
+  ["基本上没有，只是偶尔会觉得自己没有什么希望。"],
+  ["有什么方法呢？"],
+  ["我试了下，感觉确实有些放松了。你还有其他方法吗？", "感觉这些可能对我没什么用，有什么专业点的方法吗？"],
+  ["我会试试，希望它们真的能起作用，不想这么难受下去了。"],
+  ["嗯……也许我会考虑看看，今天先这样吧。"]
+];
+
+function showOptions() {
+  const area = document.getElementById('optionArea');
+  area.innerHTML = "";
+  if (replyIndex >= replies.length) return;
+  const opts = options[replyIndex] || ["嗯", "好"];
+  opts.forEach(text => {
+    const btn = document.createElement('button');
+    btn.className = "option-btn";
+    btn.textContent = text;
+    btn.onclick = () => sendMessage(text);
+    area.appendChild(btn);
+  });
+}
+
+function sendMessage(selectedText) {
+  const chatMessages = document.getElementById('chatMessages');
+  const userMsg = document.createElement('div');
+  userMsg.className = 'message patient-message';
+  userMsg.innerHTML = `
+      <div class="avatar patient-avatar"></div>
+      <div class="message-content-wrapper">
+          <div class="message-content">${selectedText}</div>
+      </div>`;
+  chatMessages.appendChild(userMsg);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  document.getElementById('optionArea').innerHTML = '';
+
+  setTimeout(() => {
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'message doctor-message';
+
+    if (replyIndex === 2) {
+      aiMsg.innerHTML = `
+        <div class="avatar doctor-avatar"></div>
+        <div class="message-content-wrapper">
+          <div class="message-content">
+            听起来你独自承受了很多压力，有时自己处理这些压力和情绪确实很困难🩷。<br>尽管许多人饱受心理健康问题困扰，我们却常常不愿寻求帮助。根据我们的对话，我认为你需要专业人士的后续指导。<br><strong>我们平台有一些优秀的心理咨询师🧑‍⚕️，他们可以为你提供个性化的支持，帮助你更清楚地理解自己。</strong><br>我为你挑选了几位心理咨询师，他们的专业方向特别适合帮助你应对现在的困扰：
+他们擅长处理学业压力、未来迷茫、焦虑等情绪问题，你可以根据你的偏好，选择合适的咨询师😊<br>
+
+            <div class="consultant-card">
+              <div class="consultant-avatar" style="background-image:url('mingcuilian.jpg');"></div>
+              <div class="consultant-info">
+                <div class="consultant-name">明翠莲</div>
+                <div class="consultant-location">🧑‍⚕️ 从业18年，国家二级心理咨询师</div>
+                <div class="consultant-meta">擅长情绪问题、成长探索、大学生心理健康<br>⏰ 现在可约｜1200+小时经验</div>
+                <div class="consultant-buttons">
+                  <button class="btn btn-follow">¥600/次</button>
+                  <button class="btn btn-detail">面对面/视频</button>
+                  <button class="btn btn-follow">评分：5.0</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="consultant-card">
+              <div class="consultant-avatar" style="background-image:url('zhanling.jpg');"></div>
+              <div class="consultant-info">
+                <div class="consultant-name">詹颖</div>
+                <div class="consultant-location">🧑‍⚕️ 从业12年，国家二级心理咨询师</div>
+                <div class="consultant-meta">擅长焦虑、压力管理、行为模式突破<br>⏰ 现在可约｜1400+小时经验</div>
+                <div class="consultant-buttons">
+                  <button class="btn btn-follow">¥800/次</button>
+                  <button class="btn btn-detail">面对面/视频</button>
+                  <button class="btn btn-follow">评分：4.9</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="consultant-card">
+              <div class="consultant-avatar" style="background-image:url('zhoujingbo.jpg');"></div>
+              <div class="consultant-info">
+                <div class="consultant-name">周静波</div>
+                <div class="consultant-location">🧑‍⚕️ 从业15年，国家二级心理咨询师</div>
+                <div class="consultant-meta">擅长依恋关系、社交困扰、情绪调节<br>⏰ 现在可约｜1700+小时经验</div>
+                <div class="consultant-buttons">
+                  <button class="btn btn-follow">¥800/次</button>
+                  <button class="btn btn-detail">面对面/视频</button>
+                  <button class="btn btn-follow">评分：5.0</button>
+                </div>
+              </div>
+            </div>
+
+            <button class="view-more-btn" )">当然，你也可以先跟我慢慢聊，我就在这儿～</button>
+          </div>
+          <div class="ai-tag">内容由AI生成</div>
+        </div>`;
+    } else {
+      aiMsg.innerHTML = `
+        <div class="avatar doctor-avatar"></div>
+        <div class="message-content-wrapper">
+          <div class="message-content">${replies[replyIndex]}</div>
+          <div class="ai-tag">内容由AI生成</div>
+        </div>`;
+    }
+
+    chatMessages.appendChild(aiMsg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    replyIndex++;
+
+    if (replyIndex === replies.length) {
+      setTimeout(() => {
+        const endMsg = document.createElement('div');
+        endMsg.className = 'system-message';
+        endMsg.textContent = "🌼 本次对话已经结束，请进入下一环节。";
+        chatMessages.appendChild(endMsg);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, 1000);
+    } else {
+      setTimeout(showOptions, 600);
+    }
+  }, 1000);
+}
+
+showOptions();
+</script>
+</body>
+</html>
+
